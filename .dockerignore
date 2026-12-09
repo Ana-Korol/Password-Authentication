@@ -1,0 +1,33 @@
+
+# Секреты и конфигурация
+.env
+**/.env
+
+# База данных
+database.db
+**/database.db
+
+# Сертификаты и приватные ключи
+certs/
+**/certs/
+*.key
+*.pem
+
+# Git
+.git/
+.gitignore
+
+# Visual Studio
+.vs/
+**/x64/
+**/Debug/
+**/Release/
+*.sln
+*.vcxproj.user
+
+# Временные и системные файлы
+.vscode/
+.idea/
+*.log
+Thumbs.db
+.DS_Store

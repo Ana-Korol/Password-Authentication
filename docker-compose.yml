@@ -1,0 +1,18 @@
+
+services:
+  auth-server:
+    build: .
+    container_name: password-auth-server
+    ports:
+      - "8080:8080"
+    volumes:
+      # Файл с JWT_SECRET
+      - ./.env:/app/.env:ro
+
+      # База данных с сохранением изменений
+      - ./database.db:/app/database.db
+
+      # Сертификаты HTTPS
+      - ./certs:/app/certs:ro
+
+    restart: unless-stopped

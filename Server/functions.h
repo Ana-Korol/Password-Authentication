@@ -63,4 +63,5 @@ std::string hashToken(const std::string& token);
 // Генерирует случайную строку (64 hex-символа) для Refresh Token
 std::string generateRefreshToken();
 
+
 #endif // FUNCTIONS_H

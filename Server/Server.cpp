@@ -46,6 +46,32 @@ bool executeSQL(sqlite3* db, const std::string& sql) {
     return true;
 }
 
+void cleanupBlacklist(sqlite3* db) {
+    const char* sql =
+        "DELETE FROM token_blacklist WHERE expires_at <= ?;";
+
+    sqlite3_stmt* stmt = nullptr;
+
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Ошибка подготовки очистки Blacklist: "
+            << sqlite3_errmsg(db) << std::endl;
+        return;
+    }
+
+    const auto now = std::chrono::system_clock::to_time_t(
+        std::chrono::system_clock::now()
+    );
+
+    sqlite3_bind_int64(stmt, 1, static_cast<sqlite3_int64>(now));
+
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+        std::cerr << "Ошибка очистки Blacklist: "
+            << sqlite3_errmsg(db) << std::endl;
+    }
+
+    sqlite3_finalize(stmt);
+}
+
 
 
 int main() {
@@ -599,6 +625,7 @@ int main() {
     svr.Get("/profile", [&db, JWT_SECRET](const httplib::Request& req, httplib::Response& res) {
         res.set_header("Content-Type", "text/plain; charset=utf-8");
 
+        cleanupBlacklist(db);
 
         // 1. Извлекаем JWT из Cookie
         std::string token = "";
