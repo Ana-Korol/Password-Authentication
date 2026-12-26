@@ -1,11 +1,10 @@
-
-# === ЭТАП 1: СБОРКА СЕРВЕРА ===
+# === ЭТАП 1: СБОРКА C++ СЕРВЕРА ===
 FROM ubuntu:24.04 AS builder
 
 RUN apt-get update && apt-get install -y \
     g++ \
+    gcc \
     make \
-    cmake \
     libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 
@@ -14,36 +13,33 @@ WORKDIR /app
 # Копируем исходники сервера
 COPY Server/ ./Server/
 
+# Компиляция SQLite
+RUN gcc -O2 -c Server/sqlite3.c -o sqlite3.o
 
-# Собираем SQLite как C
-RUN gcc -O2 -c Server/sqlite3.c -o /app/sqlite3.o
-
-# Собираем C++ сервер
+# Компиляция Server.cpp
 RUN g++ -std=c++17 -O2 -pthread \
     -IServer \
     -IServer/packages/jwt-cpp.0.7.0/lib/native/include \
     -IServer/packages/PicoJSON.1.3.0/lib/native/include \
-    -c Server/Server.cpp -o /app/Server.o
+    -c Server/Server.cpp -o Server.o
 
-# Собираем дополнительные функции
+# Компиляция functions.cpp
 RUN g++ -std=c++17 -O2 -pthread \
     -IServer \
     -IServer/packages/jwt-cpp.0.7.0/lib/native/include \
     -IServer/packages/PicoJSON.1.3.0/lib/native/include \
-    -c Server/functions.cpp -o /app/functions.o
+    -c Server/functions.cpp -o functions.o
 
-# Связываем все объектные файлы
+# Компоновка
 RUN g++ -pthread \
-    /app/Server.o \
-    /app/functions.o \
-    /app/sqlite3.o \
+    Server.o \
+    functions.o \
+    sqlite3.o \
     -lssl -lcrypto \
-    -o /app/auth_server
+    -o auth_server
 
 
-
-
-# === ЭТАП 2: ЗАПУСК СЕРВЕРА ===
+# === ЭТАП 2: ОБРАЗ ДЛЯ ЗАПУСКА СЕРВЕРА ===
 FROM ubuntu:24.04
 
 RUN apt-get update && apt-get install -y \
@@ -52,13 +48,10 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# Копируем собранный сервер
+# Копируем исполняемый файл
 COPY --from=builder /app/auth_server ./auth_server
 
-# Копируем сайт
-COPY Website/ ./Website/
-
-# Порт HTTPS-сервера
+# Порт C++ сервера
 EXPOSE 8080
 
 CMD ["./auth_server"]

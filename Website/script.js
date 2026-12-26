@@ -1,4 +1,5 @@
 (function() {
+    const API_URL = '/api';
     const form = document.getElementById('myForm');
     const nameInput = document.getElementById('Name');
     const passInput = document.getElementById('Password');
@@ -135,7 +136,7 @@
 
         console.log('Отправка запроса:', endpoint);
 
-        return fetch(`https://localhost:8080${endpoint}`, {
+        return fetch(`${API_URL}${endpoint}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -225,7 +226,7 @@
         // === ЗАПРОС ПРОФИЛЯ (с авто-обновлением токена) ===
     async function fetchProfile() {
         try {
-            let response = await fetch('https://localhost:8080/profile', {
+            let response = await fetch(`${API_URL}/profile`, {
                 method: 'GET',
                 credentials: 'include'
             });
@@ -234,7 +235,7 @@
             if (response.status === 401) {
                 console.warn('[profile] Access Token истёк, пробуем /refresh...');
 
-                const refreshResponse = await fetch('https://localhost:8080/refresh', {
+                const refreshResponse = await fetch(`${API_URL}/refresh`, {
                     method: 'POST',
                     credentials: 'include'
                 });
@@ -242,7 +243,7 @@
                 if (refreshResponse.ok) {
                     console.log('[profile] Токен обновлён, повторяем запрос...');
 
-                    response = await fetch('https://localhost:8080/profile', {
+                    response = await fetch(`${API_URL}/profile`, {
                         method: 'GET',
                         credentials: 'include'
                     });
@@ -278,7 +279,7 @@
     // Возвращает соль пользователя или null, если пользователь не найден
     async function fetchSalt(login) {
         try {
-            const response = await fetch(`https://localhost:8080/salt?login=${encodeURIComponent(login)}`);
+            const response = await fetch(`${API_URL}/salt?login=${encodeURIComponent(login)}`);
             if (!response.ok) {
                 console.error('[fetchSalt] Сервер вернул ошибку:', response.status);
                 return null;
@@ -365,7 +366,7 @@
     if (logoutBtn) {
         logoutBtn.addEventListener('click', async function() {
             try {
-                const response = await fetch('https://localhost:8080/logout', {
+                const response = await fetch(`${API_URL}/logout`, {
                     method: 'POST',
                     credentials: 'include'
                 });
